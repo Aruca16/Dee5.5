@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>GO DEEP 555｜提案書（スマホ最適）</title>
+  <style>
+    :root{
+      --bg1:#071427; --bg2:#041021;
+      --text:#eef5ff; --muted:rgba(238,245,255,.72);
+      --line:rgba(255,255,255,.12);
+
+      --accent:#d6b35f; --accent2: rgba(214,179,95,.20);
+      --card: rgba(255,255,255,.06);
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --r1:18px; --r2:14px;
+
+      --safeTop: env(safe-area-inset-top, 0px);
+      --safeBottom: env(safe-area-inset-bottom, 0px);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; overflow:hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo", sans-serif;
+      background: linear-gradient(180deg,var(--bg1),var(--bg2) 70%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Header */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      padding: calc(10px + var(--safeTop)) 12px 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.15));
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .toprow{display:flex; align-items:center; gap:10px;}
+    .brand{display:flex; flex-direction:column; line-height:1.05;}
+    .brand .t1{font-weight:900; letter-spacing:.04em; font-size:12px; color:rgba(255,255,255,.86);}
+    .brand .t2{
+      font-weight:800; font-size:11px; margin-top:3px;
+      color:rgba(255,255,255,.55);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width: 60vw;
+    }
+    .chip{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.78);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      white-space:nowrap;
+    }
+    .controls{margin-left:auto; display:flex; gap:8px; align-items:center;}
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.9);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-weight:800;
+      font-size:12px;
+      line-height:1;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active{transform: translateY(1px);}
+
+    /* Deck */
+    .deck{
+      height: calc(100% - 58px);
+      position:relative;
+      overflow:hidden;
+      padding: 12px 12px calc(12px + var(--safeBottom));
+    }
+    .slide{
+      position:absolute;
+      inset: 12px 12px calc(12px + var(--safeBottom)) 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--r1);
+      background:
+        radial-gradient(900px 520px at 15% -10%, var(--accent2), transparent 58%),
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      padding: 14px 14px 16px;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+      display:none;
+    }
+    .slide.active{display:block}
+
+    /* Themes */
+    .slide[data-theme="default"]{ --accent:#d6b35f; --accent2: rgba(214,179,95,.20); }
+    .slide[data-theme="deeplink"]{ --accent:#fb923c; --accent2: rgba(251,146,60,.26); }
+    .slide[data-theme="food"]{ --accent:#22c55e; --accent2: rgba(34,197,94,.22); }
+    .slide[data-theme="five"]{ --accent:#60a5fa; --accent2: rgba(96,165,250,.26); }
+    .slide[data-theme="program"]{ --accent:#a78bfa; --accent2: rgba(167,139,250,.26); }
+    .slide[data-theme="comfort"]{ --accent:#f472b6; --accent2: rgba(244,114,182,.26); }
+    .slide[data-theme="roi"]{ --accent:#fbbf24; --accent2: rgba(251,191,36,.26); }
+
+    /* Band */
+    .band{
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      margin-bottom: 12px;
+    }
+    .band .dot{width:10px; height:10px; border-radius:999px; background: var(--accent); box-shadow: 0 0 0 6px rgba(255,255,255,.03);}
+    .band .label{font-weight:900; letter-spacing:.08em; text-transform: uppercase; font-size: 11px; color: rgba(255,255,255,.90);}
+    .band .sub{margin-left:auto; font-size: 11px; color: rgba(255,255,255,.62); white-space:nowrap;}
+
+    /* Type */
+    h1{margin: 8px 0 8px; font-size: 30px; line-height:1.15;}
+    h2{margin: 8px 0 8px; font-size: 22px; line-height:1.2;}
+    h3{margin: 10px 0 6px; font-size: 16px; line-height:1.25;}
+    p{margin: 8px 0; color: var(--muted); font-size: 14px; line-height:1.65;}
+    ul{margin: 8px 0 0 18px; padding:0; color: var(--muted); font-size: 14px; line-height:1.65;}
+    li{margin: 6px 0;}
+    strong{color: rgba(255,255,255,.93);}
+    .big{font-size: 16px; color: rgba(255,255,255,.92); line-height:1.6;}
+    .small{font-size: 12px; color: rgba(255,255,255,.58); line-height:1.6;}
+
+    /* Blocks */
+    .stack{display:flex; flex-direction:column; gap:10px;}
+    .card{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      border-radius: var(--r2);
+      padding: 12px;
+    }
+    .hr{height:1px; background: rgba(255,255,255,.10); margin:10px 0;}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: rgba(255,255,255,.78);
+      white-space:nowrap;
+    }
+    .pill b{color: var(--accent)}
+    .callout{
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .metrics{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .metric{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      padding: 10px 10px;
+    }
+    .metric .v{font-size: 16px; font-weight: 900; color: rgba(255,255,255,.93);}
+    .metric .k{font-size: 11px; color: rgba(255,255,255,.60); margin-top:2px;}
+
+    .illus{
+      border:1px dashed rgba(255,255,255,.16);
+      background: rgba(0,0,0,.10);
+      border-radius: var(--r2);
+      padding: 10px;
+    }
+    .illus svg{width:100%; height:auto; display:block;}
+
+    /* Hint bubble */
+    .hint{
+      position:fixed; left:12px; right:12px;
+      bottom: calc(10px + var(--safeBottom));
+      display:flex; justify-content:center;
+      pointer-events:none;
+    }
+    .hint .bubble{
+      font-size: 11px;
+      color: rgba(255,255,255,.55);
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 999px;
+      padding: 7px 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    @media (min-width: 900px){
+      .deck{height: calc(100% - 64px); padding: 24px 24px calc(24px + var(--safeBottom));}
+      .slide{inset: 24px 24px calc(24px + var(--safeBottom)) 24px; padding: 22px;}
+      h1{font-size: 42px;}
+      h2{font-size: 28px;}
+      p,ul{font-size: 16px;}
+      .big{font-size: 18px;}
+      .metrics{grid-template-columns: repeat(4, 1fr);}
+      .brand .t2{max-width: 46vw;}
+    }
+
+    @media print{
+      body{overflow:visible; background:white; color:black;}
+      .topbar,.hint{display:none !important;}
+      .deck{display:block; height:auto; padding:0;}
+      .slide{
+        position:relative; inset:auto;
+        display:block; page-break-after:always;
+        box-shadow:none; border:none; border-radius:0;
+        width:auto; height:auto; overflow:visible;
+      }
+      p,ul,.small{color:#111;}
+      .card,.illus,.callout{background:#f6f7fb; border:1px solid #ddd;}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="toprow">
+      <div class="brand">
+        <div class="t1">GO DEEP 555｜DEE提案書</div>
+        <div class="t2" id="titlepill">—</div>
+      </div>
+      <span class="chip" id="counter">1 / 21</span>
+      <div class="controls">
+        <button class="btn" id="prev">←</button>
+        <button class="btn" id="next">→</button>
+        <button class="btn" onclick="window.print()">PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- 01 表紙 -->
+    <section class="slide active" data-title="表紙｜GO DEEP 555" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Cover</span><span class="sub">5/5×3店舗</span></div>
+      <h1>GO DEEP 555</h1>
+      <p class="big">5/5 × 3店舗グランドオープンを起点に、DEEグループ全体の稼働と認知を底上げする。</p>
+      <div class="stack">
+        <div class="card">
+          <div class="pill"><b>狙い</b> 認知UP / 回遊 / 習慣化 / 稼働時間UP</div>
+          <div class="hr"></div>
+          <ul>
+            <li><strong>短期</strong>：5/5の話題化で新規接点を獲得</li>
+            <li><strong>中期</strong>：5のつく日を習慣に固定</li>
+            <li><strong>長期</strong>：DEEP LINKで地域ブランド資産化</li>
+          </ul>
+          <p class="small">※「祭り」表現は避け、「DEE DAY / OPEN記念 / フェア」等で統一</p>
+        </div>
+        <div class="illus">
+          <svg viewBox="0 0 900 260" role="img" aria-label="555と3店舗連動イメージ">
+            <rect x="20" y="20" width="860" height="220" rx="18" fill="rgba(255,255,255,.06)"/>
+            <circle cx="160" cy="130" r="76" fill="rgba(214,179,95,.24)"/>
+            <text x="118" y="150" font-size="54" font-weight="900" fill="rgba(255,255,255,.92)">555</text>
+            <text x="280" y="72" font-size="14" font-weight="900" fill="rgba(214,179,95,.95)">段階OPEN × 5/5 = グループを一段上げる起点</text>
+            <rect x="280" y="95" width="560" height="22" rx="11" fill="rgba(255,255,255,.12)"/>
+            <rect x="280" y="130" width="470" height="22" rx="11" fill="rgba(255,255,255,.10)"/>
+            <rect x="280" y="165" width="520" height="22" rx="11" fill="rgba(255,255,255,.08)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 はじめに（営業トークを追加） -->
+    <section class="slide" data-title="はじめに" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Opening</span><span class="sub">冒頭メッセージ</span></div>
+      <h2>はじめに</h2>
+
+      <div class="callout">
+        <p class="big" style="margin:0">
+          今回お持ちしたのは<br>
+          <strong>イベント企画ではなく、</strong><br><br>
+          <strong>段階グランドオープンを活かして<br>
+          DEEグループ全体の稼働を底上げする設計</strong>です。<br><br>
+          通常のオープンはその店舗の売上だけで終わりますが、<br>
+          今回は段階オープンなので<br><br>
+          ・グループ全体の認知を上げる<br>
+          ・店舗回遊を作る<br>
+          ・5のつく日の習慣を固定する<br><br>
+          ことで、<strong>オープン後も売上が伸び続ける構造に変えられる</strong>と考えています。<br><br>
+          今日はその全体像から順にご説明させていただきます。
+        </p>
+      </div>
+
+      <div class="stack" style="margin-top:10px">
+        <div class="card">
+          <h3>この企画のゴール（ざっくり）</h3>
+          <ul>
+            <li><strong>短期</strong>：5/5で新規接点（来店・会員・LINE）を増やす</li>
+            <li><strong>中期</strong>：5のつく日を月次の来店習慣にする</li>
+            <li><strong>長期</strong>：地域連携（DEEP LINK）を資産化し、認知と稼働を安定成長へ</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 提案サマリー -->
+    <section class="slide" data-title="提案サマリー" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Summary</span><span class="sub">結論</span></div>
+      <h2>結論：DEEが“大分No.1”へ</h2>
+      <p class="big">5/5を「入口」に、年間で稼働と認知を積み上げる“グループ戦略”を提案します。</p>
+      <div class="stack">
+        <div class="card">
+          <h3>全体像（3つの柱）</h3>
+          <ul>
+            <li><strong>入口（話題）</strong>：5/5の集客導線（FOOD / 5演出）</li>
+            <li><strong>中核（資産）</strong>：DEEP LINK（応援店ステッカー×限定商品×店内告知）</li>
+            <li><strong>継続（習慣）</strong>：5デイズ運用＋快適施策で稼働を伸ばす</li>
+          </ul>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="v">認知</div><div class="k">グループ化</div></div>
+          <div class="metric"><div class="v">稼働</div><div class="k">底上げ</div></div>
+          <div class="metric"><div class="v">習慣</div><div class="k">5の固定</div></div>
+          <div class="metric"><div class="v">資産</div><div class="k">街中応援店</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 現状認識 -->
+    <section class="slide" data-title="現状認識" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Insight</span><span class="sub">土台</span></div>
+      <h2>5のつく日は強い＝伸ばせる土台</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>すでに“推し日”がある＝習慣化の母体がある</li>
+            <li>課題は「単発の波」→「年間の固定」へ</li>
+            <li>段階OPENは“話題を繰り返せる”のが最大の強み</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 今回の勝ち筋 -->
+    <section class="slide" data-title="今回の勝ち筋" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Win</span><span class="sub">面の戦い</span></div>
+      <h2>段階OPENで「点→面」へ</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>通常：1店舗だけ盛り上がり → 熱が消える</li>
+            <li>今回：段階OPEN＋3店舗連動 → 話題が“継続”する</li>
+            <li>共通コピーと共通施策で「DEEブランド」に認知を集約</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 目標定義 -->
+    <section class="slide" data-title="目標定義（KPI）" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">KPI</span><span class="sub">No.1の定義</span></div>
+      <h2>「大分No.1」を数値で定義</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li><strong>来店習慣</strong>：5のつく日 稼働の上昇</li>
+            <li><strong>地域連携</strong>：応援店 30〜50店</li>
+            <li><strong>滞在</strong>：平均滞在 +10〜20分</li>
+            <li><strong>会員資産</strong>：LINE/会員 +6,000（年）</li>
+          </ul>
+          <div class="metrics">
+            <div class="metric"><div class="v">50店</div><div class="k">応援店（目標）</div></div>
+            <div class="metric"><div class="v">月300</div><div class="k">クーポン利用</div></div>
+            <div class="metric"><div class="v">+10〜20分</div><div class="k">滞在時間</div></div>
+            <div class="metric"><div class="v">+6,000</div><div class="k">LINE/会員</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 成果の設計図 -->
+    <section class="slide" data-title="成果の設計図" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Model</span><span class="sub">売上の式</span></div>
+      <h2>売上は「新規来店 × 長期滞在 × 再来店」</h2>
+      <div class="stack">
+        <div class="card">
+          <p class="big" style="margin:0"><strong>入口（新規）</strong>を作り、<strong>滞在</strong>を伸ばし、<strong>習慣</strong>で固定する。</p>
+          <div class="hr"></div>
+          <ul>
+            <li>新規来店：5/5・話題化で接点を増やす</li>
+            <li>長期滞在：快適性で稼働時間を伸ばす</li>
+            <li>再来店：5デイズ＋DEEP LINKで理由を作る</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 コンセプト -->
+    <section class="slide" data-title="コンセプト" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Concept</span><span class="sub">GO DEEP</span></div>
+      <h2>GO DEEP 555（4つのDEEP）</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li><strong>Deep Connection</strong>：地域と深くつながる（DEEP LINK）</li>
+            <li><strong>Deep Experience</strong>：来店体験の密度を上げる（5/5）</li>
+            <li><strong>Deep Loyalty</strong>：習慣化・固定化（5デイズ）</li>
+            <li><strong>Deep Comfort</strong>：快適性で稼働時間UP（COMFORT）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 全体戦略 -->
+    <section class="slide" data-title="全体戦略（施策一覧）" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Strategy</span><span class="sub">年間へ</span></div>
+      <h2>5/5を起点に年間運用へ</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li><strong>施策①</strong> DEEP LINK（資産化）</li>
+            <li><strong>施策②</strong> DEE FOOD PARK（入口）</li>
+            <li><strong>施策③</strong> SUBLIMINAL 5（想起）</li>
+            <li><strong>施策④</strong> 5デイズ（習慣）</li>
+            <li><strong>施策⑤</strong> DEEP COMFORT（稼働）</li>
+          </ul>
+          <p class="small">※以降、各施策の設計を順に説明します。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 施策① DEEP LINK（概要） -->
+    <section class="slide" data-title="施策① DEEP LINK（概要）" data-theme="deeplink">
+      <div class="band"><span class="dot"></span><span class="label">DEEP LINK</span><span class="sub">中核（資産）</span></div>
+      <h2>地域相互送客の中核</h2>
+      <p class="big"><strong>応援店ステッカー × DEE限定商品 × 店内告知</strong>で流動を生む。</p>
+      <div class="stack">
+        <div class="metrics">
+          <div class="metric"><div class="v">30〜50店</div><div class="k">応援店</div></div>
+          <div class="metric"><div class="v">月300件</div><div class="k">クーポン利用</div></div>
+          <div class="metric"><div class="v">月500人</div><div class="k">送客（仮）</div></div>
+          <div class="metric"><div class="v">毎月+3〜5</div><div class="k">増殖ペース</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 ステッカー -->
+    <section class="slide" data-title="DEEP LINK：ステッカー設計" data-theme="deeplink">
+      <div class="band"><span class="dot"></span><span class="label">DEEP LINK</span><span class="sub">街中広告</span></div>
+      <h2>応援店ステッカー設計</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>入口掲示（A5〜A4・耐候）を必須条件に</li>
+            <li>QRで限定/クーポン/販売会予定へ接続</li>
+            <li>「DEE応援店」＝参加証として誇れるデザイン</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 限定商品 -->
+    <section class="slide" data-title="DEEP LINK：DEE限定商品" data-theme="deeplink">
+      <div class="band"><span class="dot"></span><span class="label">DEEP LINK</span><span class="sub">目的来店</span></div>
+      <h2>DEE限定商品・名物の作り方</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>限定ラベル（低コスト）</li>
+            <li>限定セット（組み合わせ）</li>
+            <li>限定トッピング（体験が強い）</li>
+          </ul>
+          <p class="small">負担が軽い“型”で、応援店が参加しやすい設計に。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 POPUP -->
+    <section class="slide" data-title="DEEP LINK：販売会（POPUP）" data-theme="deeplink">
+      <div class="band"><span class="dot"></span><span class="label">DEEP LINK</span><span class="sub">循環</span></div>
+      <h2>販売会（POPUP）運用モデル</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>DEE店舗で体験 → 応援店へ送客</li>
+            <li>月替わりで「推し店」3店を紹介</li>
+            <li>5のつく日に合わせて“理由”を作る</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 店内告知装置 -->
+    <section class="slide" data-title="DEEP LINK：店内告知装置" data-theme="deeplink">
+      <div class="band"><span class="dot"></span><span class="label">DEEP LINK</span><span class="sub">見える化</span></div>
+      <h2>DEE店内の告知装置（MAP/券/モニター）</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>応援MAP掲示板（入口/カウンター/休憩所）</li>
+            <li>割引券スタンド（出口導線）</li>
+            <li>店内モニター：推し店枠（30秒×10本）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 施策② FOOD PARK -->
+    <section class="slide" data-title="施策② DEE FOOD PARK" data-theme="food">
+      <div class="band"><span class="dot"></span><span class="label">FOOD PARK</span><span class="sub">入口</span></div>
+      <h2>5/5の“入口”づくり</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>キッチンカー：5台（5万円×5＝25万）</li>
+            <li>管理費：10万 / 会場：18万 / 制作：10万</li>
+            <li>費用合計：<strong>約63万円</strong></li>
+          </ul>
+          <div class="metrics">
+            <div class="metric"><div class="v">100〜200人</div><div class="k">遊技参加（仮）</div></div>
+            <div class="metric"><div class="v">+200〜400</div><div class="k">LINE登録</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 施策③ SUBLIMINAL 5 -->
+    <section class="slide" data-title="施策③ SUBLIMINAL 5" data-theme="five">
+      <div class="band"><span class="dot"></span><span class="label">SUBLIMINAL 5</span><span class="sub">想起</span></div>
+      <h2>「5＝DEE」を刷り込む</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>トイレットペーパー「5」印刷（店内＆応援店）</li>
+            <li>床ステッカー：入口→休憩→トイレ</li>
+            <li>駐車場ライン：入口へ誘導する「5」</li>
+            <li>制服ワンポイント「5」</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17 施策④ 5デイズ -->
+    <section class="slide" data-title="施策④ 5デイズ運用" data-theme="program">
+      <div class="band"><span class="dot"></span><span class="label">5 DAYS</span><span class="sub">習慣化</span></div>
+      <h2>5/15/25の習慣化</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>LINE：5日前→前日→当日（3段階）</li>
+            <li>応援店クーポン（5のつく日限定）</li>
+            <li>月替わりで「推し店」更新</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18 施策⑤ COMFORT -->
+    <section class="slide" data-title="施策⑤ DEEP COMFORT" data-theme="comfort">
+      <div class="band"><span class="dot"></span><span class="label">DEEP COMFORT</span><span class="sub">稼働</span></div>
+      <h2>滞在時間（稼働）を伸ばす</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>DEEオリジナル ネックピロー（店内で使われる広告）</li>
+            <li>ホットアイマスク（夜帯の稼働維持）</li>
+            <li>COMFORT席（USB/ひざ掛け/荷物フック）</li>
+          </ul>
+          <div class="metrics">
+            <div class="metric"><div class="v">+10〜20分</div><div class="k">平均滞在</div></div>
+            <div class="metric"><div class="v">+1〜2%</div><div class="k">稼働率</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19 実行計画 -->
+    <section class="slide" data-title="実行計画（3〜12月）" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Plan</span><span class="sub">ロードマップ</span></div>
+      <h2>ロードマップ（3〜12月）</h2>
+      <div class="stack">
+        <div class="card">
+          <h3>3〜4月：準備</h3>
+          <ul>
+            <li>応援店 先行20店獲得（候補50店）</li>
+            <li>MAP/QRページ制作</li>
+            <li>5/5の導線・運用設計</li>
+          </ul>
+          <div class="hr"></div>
+          <h3>5月：キックオフ</h3>
+          <ul>
+            <li>FOOD PARK</li>
+            <li>DEEP LINKローンチ（掲示開始）</li>
+            <li>5デイズ運用開始</li>
+          </ul>
+          <div class="hr"></div>
+          <h3>6〜12月：定着</h3>
+          <ul>
+            <li>応援店：毎月+3〜5店</li>
+            <li>推し店更新：月3店</li>
+            <li>快適施策：月1投入</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20 予算 -->
+    <section class="slide" data-title="予算案（段階導入）" data-theme="default">
+      <div class="band"><span class="dot"></span><span class="label">Budget</span><span class="sub">ミニマム→フル</span></div>
+      <h2>段階導入プラン（仮）</h2>
+      <div class="stack">
+        <div class="card">
+          <h3>ミニマム（まず回す）</h3>
+          <ul>
+            <li>DEEP LINK（初期）＋ FOOD PARK</li>
+          </ul>
+          <div class="hr"></div>
+          <h3>標準（伸ばす）</h3>
+          <ul>
+            <li>＋ 5デイズ運用（習慣化）</li>
+          </ul>
+          <div class="hr"></div>
+          <h3>フル（No.1を獲りにいく）</h3>
+          <ul>
+            <li>＋ サブリミナル5／快適施策（稼働）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21 ROI（締め） -->
+    <section class="slide" data-title="ROI・次アクション" data-theme="roi">
+      <div class="band"><span class="dot"></span><span class="label">ROI</span><span class="sub">回収設計</span></div>
+      <h2>投資回収は「固定客化」で作る</h2>
+      <div class="stack">
+        <div class="card">
+          <ul>
+            <li>FOOD PARK：63万円</li>
+            <li>遊技参加：100〜200人（仮）</li>
+            <li>粗利：40〜80万円（仮：4,000円/人）</li>
+          </ul>
+          <div class="hr"></div>
+          <ul>
+            <li>新規会員100人（仮）→ 固定化30人（30%）</li>
+            <li>月2回来店×粗利4,000円＝月24万円 → 年288万円（仮）</li>
+          </ul>
+          <p class="small">※数字は仮置き。店舗実績に合わせて“現実モデル”へ調整可能。</p>
+        </div>
+
+        <div class="callout">
+          <p class="big" style="margin:0"><strong>次アクション（最短）</strong><br>
+          ① 応援店候補50店リスト化 → 先行20店獲得<br>
+          ② ステッカー/POP制作 → 入口掲示で街中展開<br>
+          ③ MAP/クーポン/推し店枠の更新運用を決める</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="hint"><div class="bubble">左右キー / 画面タップで次へ（テキスト選択時は除外）</div></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const titlepill = document.getElementById('titlepill');
+    const btnPrev = document.getElementById('prev');
+    const btnNext = document.getElementById('next');
+    const deck = document.getElementById('deck');
+    let idx = 0;
+
+    function render(){
+      slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+      counter.textContent = `${idx+1} / ${slides.length}`;
+      titlepill.textContent = slides[idx].dataset.title || '—';
+      document.title = `(${idx+1}/${slides.length}) GO DEEP 555｜${titlepill.textContent}`;
+    }
+    function next(){ idx = Math.min(slides.length-1, idx+1); render(); }
+    function prev(){ idx = Math.max(0, idx-1); render(); }
+
+    btnNext.addEventListener('click', next);
+    btnPrev.addEventListener('click', prev);
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight' || e.key === 'PageDown') next();
+      if(e.key === 'ArrowLeft'  || e.key === 'PageUp') prev();
+      if(e.key.toLowerCase() === 'p') window.print();
+      if(e.key === 'Home'){ idx = 0; render(); }
+      if(e.key === 'End'){ idx = slides.length-1; render(); }
+    });
+
+    // Tap to next (mobile)
+    deck.addEventListener('click', (e)=>{
+      const sel = window.getSelection && window.getSelection().toString();
+      if(sel) return;
+      // ignore clicks on header
+      if(e.target.closest('.topbar')) return;
+      next();
+    });
+
+    // Swipe (mobile)
+    let startX = 0, startY = 0, isTouch = false;
+    deck.addEventListener('touchstart', (e)=>{
+      if(!e.touches || e.touches.length !== 1) return;
+      isTouch = true;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, {passive:true});
+    deck.addEventListener('touchend', (e)=>{
+      if(!isTouch) return;
+      isTouch = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if(!t) return;
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+      if(Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      if(dx < 0) next(); else prev();
+    }, {passive:true});
+
+    render();
+  </script>
+</body>
+</html>
